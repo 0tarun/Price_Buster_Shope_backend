@@ -7,6 +7,8 @@ const connectDB = async () => {
     throw new Error('MONGO_URI is not configured');
   }
 
+  // Optional: use custom DNS servers (e.g. for SRV resolution on some hosting platforms).
+  // Note: dns.setServers() modifies the global Node.js DNS resolver.
   const dnsServers = (process.env.DNS_SERVERS || '')
     .split(',')
     .map((server) => server.trim())
@@ -15,7 +17,17 @@ const connectDB = async () => {
     dns.setServers(dnsServers);
   }
 
-  const conn = await mongoose.connect(uri);
+  const conn = await mongoose.connect(uri, {
+    // Connection pool size — tune based on expected concurrency
+    maxPoolSize: 10,
+    // How long to wait for a connection from the pool (ms)
+    waitQueueTimeoutMS: 10000,
+    // Server selection timeout (ms)
+    serverSelectionTimeoutMS: 10000,
+    // Socket timeout (ms)
+    socketTimeoutMS: 45000,
+  });
+
   console.log(`MongoDB Connected: ${conn.connection.host}`);
 };
 

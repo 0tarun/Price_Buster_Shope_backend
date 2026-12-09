@@ -26,10 +26,11 @@ const mediaUpload = multer({
   },
 });
 const editableProductFields = [
-  'name', 'slug', 'brand', 'category', 'categoryLabel', 'subCategory', 'tagline', 'subtitle',
-  'price', 'oldPrice', 'discountPercent', 'rating', 'reviewCount', 'shortDescription',
-  'image', 'thumbnail', 'thumbnailAlt', 'images', 'highlights', 'howToUse', 'details',
-  'delivery', 'reviews', 'relatedIds', 'inStock', 'stockLeft', 'stockNote', 'sizes', 'description',
+  'name', 'slug', 'brand', 'brandId', 'category', 'categoryId', 'categoryPath', 'categoryLabel',
+  'subCategory', 'tagline', 'subtitle', 'price', 'oldPrice', 'discountPercent', 'rating',
+  'reviewCount', 'shortDescription', 'image', 'imagePublicId', 'imagePublicIds', 'thumbnail',
+  'thumbnailAlt', 'images', 'highlights', 'howToUse', 'details', 'delivery', 'reviews',
+  'relatedIds', 'inStock', 'stockLeft', 'stockNote', 'sizes', 'description',
 ];
 
 function isRecord(value) {
@@ -55,15 +56,21 @@ function requireAdmin(req, res, next) {
 }
 
 function toProductFields(body) {
-  if (!isRecord(body) || Object.keys(body).some((key) => !editableProductFields.includes(key))) {
+  if (!isRecord(body)) {
     return { error: 'Enter valid product details.' };
   }
-  const name = typeof body.name === 'string' ? body.name.trim() : '';
-  const category = typeof body.category === 'string' ? body.category.trim() : '';
-  const image = typeof body.image === 'string' ? body.image.trim() : '';
-  const price = Number(body.price);
-  const oldPrice = body.oldPrice === undefined || body.oldPrice === '' ? 0 : Number(body.oldPrice);
-  const stockLeft = body.stockLeft === undefined || body.stockLeft === '' ? 0 : Number(body.stockLeft);
+  const cleaned = {};
+  for (const key of editableProductFields) {
+    if (body[key] !== undefined) {
+      cleaned[key] = body[key];
+    }
+  }
+  const name = typeof cleaned.name === 'string' ? cleaned.name.trim() : '';
+  const category = typeof cleaned.category === 'string' ? cleaned.category.trim() : '';
+  const image = typeof cleaned.image === 'string' ? cleaned.image.trim() : '';
+  const price = Number(cleaned.price);
+  const oldPrice = cleaned.oldPrice === undefined || cleaned.oldPrice === '' ? 0 : Number(cleaned.oldPrice);
+  const stockLeft = cleaned.stockLeft === undefined || cleaned.stockLeft === '' ? 0 : Number(cleaned.stockLeft);
   if (!name || name.length > 160 || !category || category.length > 100 || !image) {
     return { error: 'Name, category, and a product image are required.' };
   }
@@ -71,27 +78,27 @@ function toProductFields(body) {
     || !Number.isFinite(stockLeft) || stockLeft < 0) {
     return { error: 'Price, original price, and stock must be valid non-negative numbers.' };
   }
-  const slugSource = typeof body.slug === 'string' && body.slug.trim()
-    ? body.slug.trim()
+  const slugSource = typeof cleaned.slug === 'string' && cleaned.slug.trim()
+    ? cleaned.slug.trim()
     : name;
   const slug = slugSource.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
   if (!slug) return { error: 'Product name must contain letters or numbers.' };
 
   return {
     fields: {
-      ...body,
+      ...cleaned,
       slug,
       name,
       category,
-      categoryLabel: typeof body.categoryLabel === 'string' && body.categoryLabel.trim()
-        ? body.categoryLabel.trim()
+      categoryLabel: typeof cleaned.categoryLabel === 'string' && cleaned.categoryLabel.trim()
+        ? cleaned.categoryLabel.trim()
         : category,
       price,
       oldPrice,
       stockLeft,
       image,
-      thumbnail: typeof body.thumbnail === 'string' && body.thumbnail ? body.thumbnail : image,
-      images: Array.isArray(body.images) && body.images.length ? body.images : [image],
+      thumbnail: typeof cleaned.thumbnail === 'string' && cleaned.thumbnail ? cleaned.thumbnail : image,
+      images: Array.isArray(cleaned.images) && cleaned.images.length ? cleaned.images : [image],
       inStock: stockLeft > 0,
     },
   };
@@ -193,7 +200,7 @@ router.put('/products/:id', async (req, res, next) => {
 
   try {
     const product = await Product.findByIdAndUpdate(req.params.id, result.fields, {
-      new: true,
+      returnDocument: 'after',
       runValidators: true,
     });
     if (!product) return res.status(404).json({ message: 'Product not found.' });
@@ -316,7 +323,7 @@ router.put('/homepage', async (req, res, next) => {
         },
         $unset: { heroSlide: 1 },
       },
-      { new: true, upsert: true, runValidators: true, setDefaultsOnInsert: true },
+      { returnDocument: 'after', upsert: true, runValidators: true, setDefaultsOnInsert: true },
     );
     return res.json({
       heroSlides: settings.heroSlides,

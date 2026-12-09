@@ -15,6 +15,7 @@ router.get('/homepage', async (_req, res, next) => {
         ...settings.heroSlide,
       }] : [];
     return res.json({
+      cloudName: process.env.CLOUDINARY_CLOUD_NAME || '',
       heroSlides,
       sideBanner: settings?.sideBanner || null,
       customerVideos: settings?.customerVideos || [],
