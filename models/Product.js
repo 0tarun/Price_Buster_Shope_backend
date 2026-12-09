@@ -24,6 +24,8 @@ const productSchema = new mongoose.Schema({
   thumbnailAlt: { type: String, default: '' },
   images: { type: [String], default: [] },
   imagePublicIds: { type: [String], default: [] },
+  videoUrl: { type: String, default: '', trim: true, maxlength: 2048 },
+  videoPublicId: { type: String, default: '', trim: true, maxlength: 500 },
   highlights: { type: [mongoose.Schema.Types.Mixed], default: [] },
   howToUse: { type: [String], default: [] },
   details: { type: mongoose.Schema.Types.Mixed, default: {} },

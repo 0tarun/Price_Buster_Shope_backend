@@ -28,7 +28,8 @@ const mediaUpload = multer({
 const editableProductFields = [
   'name', 'slug', 'brand', 'brandId', 'category', 'categoryId', 'categoryPath', 'categoryLabel',
   'subCategory', 'tagline', 'subtitle', 'price', 'oldPrice', 'discountPercent', 'rating',
-  'reviewCount', 'shortDescription', 'image', 'imagePublicId', 'imagePublicIds', 'thumbnail',
+  'reviewCount', 'shortDescription', 'image', 'imagePublicId', 'imagePublicIds', 'videoUrl',
+  'videoPublicId', 'thumbnail',
   'thumbnailAlt', 'images', 'highlights', 'howToUse', 'details', 'delivery', 'reviews',
   'relatedIds', 'inStock', 'stockLeft', 'stockNote', 'sizes', 'description',
 ];
