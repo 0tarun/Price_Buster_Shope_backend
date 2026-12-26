@@ -5,7 +5,14 @@ const Category = require('../models/Category');
 const Product = require('../models/Product');
 
 const categories = [
-  { name: 'Beauty & personal care', slug: 'beauty', legacySlugs: ['beauty-personal-care'], icon: 'Sparkles' },
+  {
+    name: 'Beauty & personal care',
+    slug: 'beauty',
+    legacySlugs: ['beauty-personal-care'],
+    icon: 'Sparkles',
+    description: 'Thoughtfully selected beauty essentials for everyday rituals and effortless confidence.',
+    subtitle: 'Discover skincare, haircare, makeup and fragrance favourites.',
+  },
   { name: 'Home & living', slug: 'home-living', icon: 'Home' },
   { name: 'Electronics', slug: 'electronics', icon: 'CircleDot' },
   { name: 'Fashion & accessories', slug: 'fashion-accessories', icon: 'Gem' },
@@ -13,7 +20,41 @@ const categories = [
   { name: 'Baby & kids', slug: 'baby-kids', icon: 'Star' },
   { name: 'Sports & outdoors', slug: 'sports-outdoors', icon: 'Target' },
   { name: 'Grocery & essentials', slug: 'grocery-essentials', icon: 'LayoutGrid' },
-  { name: 'Haircare', slug: 'haircare', path: 'beauty/haircare', parentPath: 'beauty' },
+  {
+    name: 'Haircare',
+    slug: 'haircare',
+    path: 'beauty/haircare',
+    parentPath: 'beauty',
+    description: 'Daily care for clean, nourished and beautifully styled hair.',
+  },
+  {
+    name: 'Skincare',
+    slug: 'skincare',
+    path: 'beauty/skincare',
+    parentPath: 'beauty',
+    description: 'Serums, creams and everyday essentials for healthy-looking skin.',
+  },
+  {
+    name: 'Makeup',
+    slug: 'makeup',
+    path: 'beauty/makeup',
+    parentPath: 'beauty',
+    description: 'Simple-to-wear beauty products for every mood and occasion.',
+  },
+  {
+    name: 'Fragrance',
+    slug: 'fragrance',
+    path: 'beauty/fragrance',
+    parentPath: 'beauty',
+    description: 'Signature scents for memorable everyday moments.',
+  },
+  {
+    name: 'Bath & body',
+    slug: 'bath-body',
+    path: 'beauty/bath-body',
+    parentPath: 'beauty',
+    description: 'Refreshing body care for a comfortable, feel-good routine.',
+  },
   { name: 'Shampoo', slug: 'shampoo', path: 'beauty/haircare/shampoo', parentPath: 'beauty/haircare' },
 ];
 
@@ -35,12 +76,18 @@ async function seedCatalog() {
       parentId: parent?._id || null,
       legacySlugs: category.legacySlugs || [],
       icon: category.icon || '',
+      description: category.description || '',
+      subtitle: category.subtitle || '',
+      seo: {
+        title: `${category.name} | Price Buster Shop`,
+        description: category.description || '',
+      },
       sortOrder: index,
       isActive: true,
     };
     const result = await Category.findOneAndUpdate(
       { path },
-      { $setOnInsert: values },
+      { $set: values },
       { returnDocument: 'after', upsert: true, setDefaultsOnInsert: true },
     );
     saved.set(path, result);
